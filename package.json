@@ -13,6 +13,8 @@
     "test:update-snpshts": "playwright test --update-snapshots",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
+    "test:docker": "./scripts/test-visual-docker.sh",
+    "test:docker:update": "./scripts/test-visual-docker.sh --update-snapshots",
     "test:unit": "vitest",
     "test:unit:ui": "vitest --ui",
     "test:unit:run": "vitest run"
