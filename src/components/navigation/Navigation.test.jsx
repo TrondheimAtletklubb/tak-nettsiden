@@ -13,6 +13,8 @@ vi.mock("../../data/navigation", () => ({
 }));
 
 describe("Navigation", () => {
+  // jsdom 31 applies @media rules at a fixed 1024px viewport, hiding the
+  // desktop menu; `hidden: true` keeps both menus queryable by role.
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -31,9 +33,9 @@ describe("Navigation", () => {
       render(<Navigation />);
 
       // Get all links (desktop + mobile)
-      const kontaktLinks = screen.getAllByRole("link", { name: "Kontakt" });
-      const stedLinks = screen.getAllByRole("link", { name: "Sted" });
-      const bliMedLinks = screen.getAllByRole("link", { name: "Bli med" });
+      const kontaktLinks = screen.getAllByRole("link", { name: "Kontakt", hidden: true });
+      const stedLinks = screen.getAllByRole("link", { name: "Sted", hidden: true });
+      const bliMedLinks = screen.getAllByRole("link", { name: "Bli med", hidden: true });
 
       // Check href attributes
       kontaktLinks.forEach((link) => {
@@ -52,7 +54,7 @@ describe("Navigation", () => {
       render(<Navigation />);
 
       // Get the first desktop navigation link
-      const kontaktLink = screen.getAllByRole("link", { name: "Kontakt" })[0];
+      const kontaktLink = screen.getAllByRole("link", { name: "Kontakt", hidden: true })[0];
 
       // Click the link
       await user.click(kontaktLink);
@@ -65,8 +67,8 @@ describe("Navigation", () => {
       const user = userEvent.setup();
       render(<Navigation />);
 
-      const kontaktLink = screen.getAllByRole("link", { name: "Kontakt" })[0];
-      const stedLink = screen.getAllByRole("link", { name: "Sted" })[0];
+      const kontaktLink = screen.getAllByRole("link", { name: "Kontakt", hidden: true })[0];
+      const stedLink = screen.getAllByRole("link", { name: "Sted", hidden: true })[0];
 
       // Click first link
       await user.click(kontaktLink);
@@ -137,6 +139,7 @@ describe("Navigation", () => {
       // Click a mobile navigation link (second occurrence is mobile)
       const mobileKontaktLink = screen.getAllByRole("link", {
         name: "Kontakt",
+        hidden: true,
       })[1];
       await user.click(mobileKontaktLink);
 
@@ -156,11 +159,12 @@ describe("Navigation", () => {
       // Click mobile navigation link
       const mobileKontaktLink = screen.getAllByRole("link", {
         name: "Kontakt",
+        hidden: true,
       })[1];
       await user.click(mobileKontaktLink);
 
       // Both desktop and mobile links should be active
-      const allKontaktLinks = screen.getAllByRole("link", { name: "Kontakt" });
+      const allKontaktLinks = screen.getAllByRole("link", { name: "Kontakt", hidden: true });
       allKontaktLinks.forEach((link) => {
         expect(link.className).toContain("navigation__link--active");
       });
@@ -252,7 +256,7 @@ describe("Navigation", () => {
     it("navigation links are properly focusable", () => {
       render(<Navigation />);
 
-      const allLinks = screen.getAllByRole("link");
+      const allLinks = screen.getAllByRole("link", { hidden: true });
       allLinks.forEach((link) => {
         expect(link).toHaveAttribute("href");
         expect(link.getAttribute("href")).toMatch(/^#/); // Anchor links
