@@ -19,7 +19,7 @@ const Hero = () => {
         alt="Trondheim Atletklubb weightlifting gym interior"
         className={`${styles.hero__image} ${styles['hero__image--desktop']}`}
         loading="eager"
-        fetchpriority="high"
+        fetchPriority="high"
         decoding="sync"
       />
       <img
@@ -27,7 +27,7 @@ const Hero = () => {
         alt="Trondheim Atletklubb weightlifters training"
         className={`${styles.hero__image} ${styles['hero__image--mobile']}`}
         loading="eager"
-        fetchpriority="high"
+        fetchPriority="high"
         decoding="sync"
       />
       <div className={styles.hero__overlay}></div>
