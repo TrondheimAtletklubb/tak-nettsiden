@@ -94,28 +94,31 @@ yarn test --update-snapshots
 
 Nettlesere tegner skrift og kanter litt ulikt på macOS, Windows og Linux, så Playwright lagrer egne snapshots per operativsystem (`*-darwin.png` for macOS, `*-linux.png` for Linux). CI kjører på Linux og sammenligner mot `*-linux.png`. For å lage eller sjekke disse lokalt kjører vi testene i det offisielle Playwright Docker-imaget, som er det samme imaget CI bruker.
 
-**Forutsetninger:** Kun Docker (f.eks. [Docker Desktop](https://www.docker.com/products/docker-desktop/), eller [Colima](https://github.com/abiosoft/colima) på macOS). På Windows må kommandoene kjøres i WSL2 eller Git Bash. Du trenger ikke Node eller Playwright-nettlesere for dette.
+**Forutsetninger:** Kun Docker (f.eks. [Docker Desktop](https://www.docker.com/products/docker-desktop/), eller [Colima](https://github.com/abiosoft/colima) på macOS). På Windows må kommandoene kjøres i en WSL2-terminal. Du trenger ikke Node, Yarn eller Playwright-nettlesere for dette.
 
 ```bash
 # Kjør visuelle tester mot Linux-snapshots
-yarn test:docker
+./scripts/test-visual-docker.sh
 
 # Oppdater Linux-snapshots etter endringer i styling eller layout
-yarn test:docker:update
+./scripts/test-visual-docker.sh --update-snapshots
 
 # Ekstra argumenter sendes videre til Playwright, f.eks. bare én nettleser
-yarn test:docker --project=chromium
+./scripts/test-visual-docker.sh --project=chromium
 ```
+
+Har du allerede Yarn installert kan du bruke snarveiene `yarn test:docker` og `yarn test:docker:update`.
 
 Når du endrer styling eller layout bør du oppdatere begge settene med snapshots:
 
 1. `yarn test --update-snapshots` (macOS-snapshots)
-2. `yarn test:docker:update` (Linux-snapshots, brukes av CI)
+2. `./scripts/test-visual-docker.sh --update-snapshots` (Linux-snapshots, brukes av CI)
 3. Se over de endrede bildene i `tests/visual-regression.spec.js-snapshots/` før du committer.
 
 **Merk:**
 - Første kjøring laster ned imaget (ca. 3,5 GB) og installerer avhengigheter, så den tar noen minutter. Senere kjøringer går raskere.
 - Containeren bruker egne Docker-volumer for `node_modules` og Yarn-cachen, så din lokale `node_modules` blir ikke endret.
+- Forespørsler til eksterne tjenester (reCAPTCHA, Google Maps) blokkeres i alle Playwright-tester (`tests/fixtures.js`), så resultatet ikke avhenger av nettverket.
 - På Apple Silicon kjøres imaget som `linux/amd64` (emulert) for å gi helt like bilder som CI.
 - Versjonen i imaget (`mcr.microsoft.com/playwright:vX.Y.Z-noble`) må være lik `@playwright/test` i `package.json`. Ved oppgradering av Playwright må taggen oppdateres i både `scripts/test-visual-docker.sh` og `.github/workflows/pr-checks.yml`, og snapshots genereres på nytt.
 - Hvis testene feiler i CI, kan du laste ned `playwright-report` fra workflow-kjøringen for å se forskjellene.
