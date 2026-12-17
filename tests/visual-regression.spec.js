@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test.describe("Visual Regression Tests", () => {
   test.beforeEach(async ({ page }) => {
